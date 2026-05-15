@@ -351,6 +351,33 @@ a {
   padding-top: clamp(2.5rem, 6vw, 5rem);
 }
 
+.empty-state {
+  display: grid;
+  width: min(100% - 2rem, 52rem);
+  margin: 4rem auto 0;
+  padding: 3rem 1.5rem;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1.4rem;
+}
+
+.empty-state svg {
+  color: #e50914;
+}
+
+.empty-state h2 {
+  margin: 0.75rem 0 0;
+  color: #fff;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+}
+
+.empty-state p {
+  margin: 0.5rem 0 0;
+}
+
 .section-heading {
   display: flex;
   align-items: end;

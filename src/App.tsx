@@ -9,6 +9,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import type { CSSProperties } from 'react'
+import { useMemo, useState } from 'react'
 import './App.css'
 
 type MediaType = 'Filme' | 'Serie'
@@ -216,9 +217,30 @@ const rows = [
 ]
 
 function App() {
+  const [query, setQuery] = useState('')
+  const normalizedQuery = query.trim().toLowerCase()
+
+  const visibleRows = useMemo(() => {
+    if (!normalizedQuery) {
+      return rows
+    }
+
+    return rows
+      .map((row) => ({
+        ...row,
+        items: row.items.filter((item) =>
+          [item.title, item.type, item.year.toString(), ...item.genres]
+            .join(' ')
+            .toLowerCase()
+            .includes(normalizedQuery),
+        ),
+      }))
+      .filter((row) => row.items.length > 0)
+  }, [normalizedQuery])
+
   return (
     <main className="app">
-      <Navbar />
+      <Navbar query={query} onQueryChange={setQuery} />
       <Hero item={featured} />
       <section className="quick-filters" aria-label="Atalhos do catalogo">
         {['Originais', 'Top 10', 'Lancamentos', 'Minha lista'].map((label) => (
@@ -239,12 +261,18 @@ function App() {
         <div className="stats-grid">
           <Stat value="4K" label="Ultra HD" />
           <Stat value="98%" label="match no destaque" />
-          <Stat value="+50" label="titulos mockados" />
+          <Stat value="+10" label="titulos mockados" />
         </div>
       </section>
-      {rows.map((row) => (
-        <MediaRow key={row.title} {...row} />
-      ))}
+      {visibleRows.length > 0 ? (
+        visibleRows.map((row) => <MediaRow key={row.title} {...row} />)
+      ) : (
+        <section className="empty-state" aria-live="polite">
+          <Search size={28} />
+          <h2>Nenhum titulo encontrado</h2>
+          <p>Tente buscar por genero, ano, filme ou serie.</p>
+        </section>
+      )}
       <footer className="footer">
         <strong>CineWave</strong>
         <span>Interface demonstrativa para catalogo de filmes e series.</span>
@@ -253,7 +281,13 @@ function App() {
   )
 }
 
-function Navbar() {
+function Navbar({
+  query,
+  onQueryChange,
+}: {
+  query: string
+  onQueryChange: (value: string) => void
+}) {
   return (
     <header className="navbar">
       <a className="brand" href="#top" aria-label="CineWave inicio">
@@ -268,7 +302,12 @@ function Navbar() {
       <div className="nav-actions">
         <label className="search-box">
           <Search aria-hidden="true" size={18} />
-          <input type="search" placeholder="Buscar titulos" />
+          <input
+            type="search"
+            placeholder="Buscar titulos"
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+          />
         </label>
         <Bell aria-label="Notificacoes" size={20} />
         <button className="profile-button" type="button" aria-label="Abrir perfil">
